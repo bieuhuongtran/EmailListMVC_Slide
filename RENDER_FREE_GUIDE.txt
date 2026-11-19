@@ -1,0 +1,42 @@
+CD SHOPPING CART - GITHUB + RENDER FREE
+======================================
+
+1. Extract the ZIP into Downloads/Ch07Cart_Servlet_API.
+2. Open PowerShell and run:
+
+   powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Ch07Cart_Servlet_API\PUSH_CH07_CART.ps1"
+
+   NOTE: Git must be installed and authenticated as GitHub user bieuhuongtran.
+   If git requests authentication, use that user's account.
+   The script creates a NEW ch07-cart branch; existing main stays unchanged.
+
+3. After PUSH SUCCESSFUL, verify:
+   https://github.com/bieuhuongtran/EmailListMVC_Slide/tree/ch07-cart
+
+4. Go to https://dashboard.render.com/ -> New -> Web Service.
+   Connect the GitHub repository bieuhuongtran/EmailListMVC_Slide.
+   Choose Branch: ch07-cart
+   Name: bieuhuong-ch07cart-2026 (or any available name)
+   Language / Runtime: Docker
+   Dockerfile path: ./Dockerfile
+   Plan: Free
+   Environment variable: PORT=8080
+   Create Web Service.
+
+5. Wait for Render to report 'Live'. Copy the exact https://....onrender.com
+   URL displayed in its dashboard. Do not guess the URL before deployment.
+
+6. Check the website:
+   - Home page: CD list with four CD titles and Add To Cart buttons.
+   - Add To Cart: opens /cart showing one item.
+   - Update, Remove Item, Continue Shopping, Checkout.
+
+7. Submit TWO links to your teacher:
+   Code: https://github.com/bieuhuongtran/EmailListMVC_Slide/tree/ch07-cart
+   Web:  (paste the confirmed URL from your Render dashboard)
+
+RUNTIME NOTES
+- This project uses Java Servlet API 4.0 + Tomcat 9 and is built by Maven in Docker.
+- Render Free may spin down after idle time; the first request can take longer.
+- The demo cart is stored in an in-memory HTTP session, not a database.
+- Never merge ch07-cart into main unless you intentionally want to replace the app.
