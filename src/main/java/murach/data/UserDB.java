@@ -28,6 +28,10 @@ public final class UserDB {
             + "ON email_subscribers (LOWER(email))";
     private static final String INSERT =
             "INSERT INTO email_subscribers (email, first_name, last_name) VALUES (?, ?, ?)";
+    private static final String UPDATE =
+            "UPDATE email_subscribers SET first_name = ?, last_name = ? WHERE LOWER(email) = LOWER(?)";
+    private static final String DELETE =
+            "DELETE FROM email_subscribers WHERE LOWER(email) = LOWER(?)";
 
     private static volatile HikariDataSource dataSource;
 
@@ -35,10 +39,8 @@ public final class UserDB {
 
     /** @return false when a case-insensitive duplicate email already exists. */
     public static boolean insert(User user) throws SQLException {
-        try (Connection connection = getDataSource().getConnection();
-             Statement schema = connection.createStatement()) {
-            schema.execute(CREATE_TABLE);
-            schema.execute(CREATE_EMAIL_INDEX);
+        try (Connection connection = getDataSource().getConnection()) {
+            ensureSchema(connection);
             try (PreparedStatement statement = connection.prepareStatement(INSERT)) {
                 statement.setString(1, user.getEmail());
                 statement.setString(2, user.getFirstName());
@@ -51,6 +53,35 @@ public final class UserDB {
                 }
                 throw ex;
             }
+        }
+    }
+
+    public static int update(User user) throws SQLException {
+        try (Connection connection = getDataSource().getConnection()) {
+            ensureSchema(connection);
+            try (PreparedStatement statement = connection.prepareStatement(UPDATE)) {
+                statement.setString(1, user.getFirstName());
+                statement.setString(2, user.getLastName());
+                statement.setString(3, user.getEmail());
+                return statement.executeUpdate();
+            }
+        }
+    }
+
+    public static int deleteByEmail(String email) throws SQLException {
+        try (Connection connection = getDataSource().getConnection()) {
+            ensureSchema(connection);
+            try (PreparedStatement statement = connection.prepareStatement(DELETE)) {
+                statement.setString(1, email);
+                return statement.executeUpdate();
+            }
+        }
+    }
+
+    private static void ensureSchema(Connection connection) throws SQLException {
+        try (Statement schema = connection.createStatement()) {
+            schema.execute(CREATE_TABLE);
+            schema.execute(CREATE_EMAIL_INDEX);
         }
     }
 
@@ -70,6 +101,7 @@ public final class UserDB {
                 if (pool == null) {
                     HikariConfig config = new HikariConfig();
                     config.setJdbcUrl(resolveJdbcUrl());
+                    config.setDriverClassName("org.postgresql.Driver");
                     String username = resolveCredential(false);
                     String password = resolveCredential(true);
                     if (username != null) config.setUsername(username);
