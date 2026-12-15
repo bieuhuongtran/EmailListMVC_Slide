@@ -11,6 +11,14 @@
         fromDatabase:
           name: huong-email-list-db
           property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: huong-email-list-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: huong-email-list-db
+          property: password
 
 databases:
   - name: huong-email-list-db
