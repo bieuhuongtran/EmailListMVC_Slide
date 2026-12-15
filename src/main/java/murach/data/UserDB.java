@@ -135,6 +135,7 @@ public final class UserDB {
     }
 
     private static String decode(String value) {
-        return URLDecoder.decode(value, StandardCharsets.UTF_8);
+        // URI user-info uses percent encoding; unlike form encoding, '+' is literal.
+        return URLDecoder.decode(value.replace("+", "%2B"), StandardCharsets.UTF_8);
     }
 }
