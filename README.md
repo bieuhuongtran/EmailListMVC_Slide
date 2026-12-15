@@ -1,86 +1,39 @@
-# Email List MVC + Survey (Murach Java Servlets & JSP)
+﻿# Email List MVC – HikariCP + PostgreSQL
 
-The existing **Email List MVC** exercise is preserved. A new **Survey** exercise recreates the provided screenshot and uses the same Maven WAR / Tomcat 9 setup.
+Murach Email List MVC using Java 17, Servlet/JSP, JDBC and HikariCP. Subscriber records are stored in PostgreSQL and survive application restarts. The existing survey exercise is available at `/survey`.
 
-## Pages
+## Features
 
-- **Email List:** `/email-list-mvc/` (existing page) and `/email-list-mvc/emailList` (existing servlet)
-- **Survey:** `/email-list-mvc/survey` (new `SurveyServlet`, JSP form, CSS, and receipt)
-- On the Email List page, click **Take our Survey**.
+- Collects email, first name, and last name.
+- Validates required fields and email format on the server.
+- Saves records with a JDBC prepared statement through a bounded HikariCP pool.
+- Rejects case-insensitive duplicate email addresses with an inline error.
+- Escapes submitted values in JSP output.
+- Creates the table and unique email index on first valid submission. `schema.sql` is also provided for manual setup.
 
-## Run on Windows with Java 17+ / Maven / Tomcat 9
+## Local build
+
+Requirements: Java 17+, Maven 3.9+ and PostgreSQL.
+
+Configure `DB_JDBC_URL`, `DB_USERNAME`, and `DB_PASSWORD`, then run:
 
 ```powershell
 mvn clean package
-# Copy target\email-list-mvc.war to your Tomcat 9 webapps folder.
-# Start Tomcat using bin\startup.bat or bin\catalina.bat run.
 ```
 
-Open: **http://localhost:8080/email-list-mvc/survey**
+For `DB_JDBC_URL`, use a JDBC URL such as `jdbc:postgresql://localhost:5432/email_list`. The app also accepts a provider `DATABASE_URL` in `postgres://...` or `postgresql://...` format. Do not commit credentials.
 
-**Important:** Requires Tomcat **9** (`javax.servlet`), not Tomcat 10+ (`jakarta.servlet`). Maven compiles at `--release 17`, so JDK 17, 21 or 27 can run the build. If you already deployed the original app, replace its WAR and restart/redeploy Tomcat.
+Deploy `target/email-list-mvc.war` to Tomcat 9, or run with Docker:
 
-## Docker (optional)
-
-```bash
-docker build -t email-list-survey .
-docker run --rm -p 8080:8080 email-list-survey
+```sh
+docker build -t huong-email-list-mvc .
+docker run --rm -p 8080:8080 -e DB_JDBC_URL=jdbc:postgresql://host:5432/email_list -e DB_USERNAME=... -e DB_PASSWORD=... huong-email-list-mvc
 ```
 
-Docker uses `ROOT.war`, so Survey runs at **http://localhost:8080/survey**.
+Open `http://localhost:8080/`.
 
-## New files
+## Render
 
-- `src/main/java/murach/survey/Survey.java`: survey model
-- `src/main/java/murach/survey/SurveyServlet.java`: validation/controller; `@WebServlet("/survey")`
-- `src/main/webapp/WEB-INF/views/survey.jsp`: survey form
-- `src/main/webapp/WEB-INF/views/survey-result.jsp`: confirmation page
-- `src/main/webapp/styles/survey.css`: page styling, responsive and separate from existing `main.css`
-- `src/main/webapp/images/murach-mark.svg`: simple hand-drawn logo approximation
+`render.yaml` defines a free Docker web service named `huong-email-list-mvc` and a free PostgreSQL database. The Blueprint passes the generated `DATABASE_URL` to the app. A free Render Postgres database expires after 30 days; upgrade it or use a persistent external PostgreSQL provider for longer-lived data.
 
-The only change to the original exercise is a link to `/survey` in `src/main/webapp/index.html`. The original `web.xml`, controller, model, `thanks.jsp`, and `main.css` stay intact.
-
-## Survey behavior
-
-- Text fields: first name, last name, email and optional date of birth (MM/DD/YYYY or YYYY-MM-DD)
-- Radio selection: search engine / word of mouth / social media / other
-- Two separate opt-in checkboxes
-- Select: email or postal mail / email only / postal mail only
-- Browser + server validation, preserves entered values on server-side errors, and displays a result page after successful submission
-- Input escaped before display to reduce risk of reflected HTML injection
-- **Demonstration only:** survey submissions are not persisted to database or sent as emails.
-
-## Push to the supplied GitHub repository
-
-The archive is a full project snapshot. If you have the repo cloned locally, copy the new files and the updated `index.html` into your clone; then:
-
-```powershell
-git add src/main/java/murach/survey src/main/webapp/WEB-INF/views src/main/webapp/styles/survey.css src/main/webapp/images/murach-mark.svg src/main/webapp/index.html README.md
-git commit -m "feat: add Murach survey MVC page"
-git push origin main
-```
-
-Or, for a full snapshot extracted to a new folder, initialize it and push after confirming `origin` and permissions:
-
-```powershell
-git init
-git branch -M main
-git remote add origin https://github.com/bieuhuongtran/EmailListMVC_Slide.git
-# Before pushing, reconcile with the existing history; do not force-push.
-```
-
-Avoid force-pushing a snapshot over the existing repository history. Use the first approach when possible.
-
-## One-command helpers on Windows
-
-From the extracted project folder:
-
-```powershell
-# Build and run on local Tomcat 9 (adjust path if needed)
-.\run-tomcat.ps1
-
-# Push only the new Survey files into the real existing GitHub history
-.\push-to-github.ps1
-```
-
-`push-to-github.ps1` uses an ordinary clone/commit/push; it **never force-pushes** or destroys the existing repo files. GitHub credentials with write permission are needed. PowerShell execution policy may require `powershell -ExecutionPolicy Bypass -File .\push-to-github.ps1` on trusted local files.
+The free web instance can sleep when idle. The first request after idle may take longer to respond.
